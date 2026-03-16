@@ -16,7 +16,7 @@ process featurecounts {
         -C \
         -D 5000 \
         -d 50 \
-        -s 2 \
+        -s2 \
         -a ${gtf} \
         -o ${sample_name}.counts \
         ${bam}
