@@ -1,0 +1,70 @@
+```{r}
+
+library("dplyr")
+library("coloc")
+library("ggplot2")
+```
+
+```{r}
+
+
+install.packages("readr")
+
+```
+
+```{r}
+
+library("readr")
+
+ctla4_data = read_tsv("CTLA_sumstats.tsv")
+
+ctla4_data
+```
+
+\
+
+```{r}
+ggplot(ctla4_data, aes(x = position, y = -log(pvalue, 10))) + geom_point()
+```
+
+\
+
+```{r}
+ra_data = readr::read_tsv("RA_sumstats.tsv")
+
+ra_data
+```
+
+```{r}
+ggplot(ra_data, aes(x = POS, y = mlogp)) + geom_point()
+```
+
+```{r}
+eqtl_dataset = list(snp = ctla4_data$variant, beta = ctla4_data$beta, varbeta = ctla4_data$se^2, type = "quant", sdY = 1)
+coloc::check_dataset(eqtl_dataset)
+```
+
+```{r}
+gwas_dataset = list(snp = ra_data$variant, beta = ra_data$beta, varbeta = ra_data$se^2, type = "cc")
+coloc::check_dataset(gwas_dataset)
+```
+
+```{r}
+coloc.abf(eqtl_dataset, gwas_dataset, p1 = 1e-4, p2 = 1e-4, p12 = 1e-5)
+```
+
+\
+
+```{r}
+coloc.abf(eqtl_dataset, gwas_dataset, p1 = 1e-4, p2 = 1e-4, p12 = 1e-6)
+```
+
+\
+
+```{r}
+joined_data = dplyr::transmute(ctla4_data, molecular_trait_id, variant, CTLA4_nlogp = -log(pvalue, 10)) %>% 
+  dplyr::left_join(ra_data, by = "variant") %>% 
+  dplyr::rename(RA_nlogp = mlogp)
+
+ggplot(joined_data, aes(x = CTLA4_nlogp, y = RA_nlogp)) + geom_point()
+```

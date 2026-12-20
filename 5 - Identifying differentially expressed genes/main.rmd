@@ -1,0 +1,25 @@
+```{r}
+library("SummarizedExperiment")
+library("DESeq2")
+library("dplyr")
+library("gplots")
+library("ggplot2")
+```
+
+```{r}
+BiocManager::install("SummarizedExperiment")
+```
+
+```{r}
+
+BiocManager::install("DESeq2")
+```
+
+```{r}
+
+if (!require("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+
+
+
+```
